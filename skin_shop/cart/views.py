@@ -71,3 +71,22 @@ def remove_from_cart(request):
         return render(request, "cart/partials/cart_items.html", {"cart": cart})
 
     return redirect("cart:detail")
+
+@login_required
+def order_success():
+    order = get_object_or_404(Order, pk = pk, user = request.user)
+    return render(request, "cart/order_success.html", {"order": order})
+
+@login_required
+def order_list(request):
+    orders = (
+        Order.objects
+            .filter(user = request.user)
+            .prefetch_related("order_items__skin")
+            .order_by("-created_at")
+    )
+
+    return render(request, "cart/order_items.html", {"orders": orders})
+
+@login_required
+def order_list_partial():
